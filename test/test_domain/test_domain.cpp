@@ -15,15 +15,16 @@ void tearDown() {}
 // ---- AQI (US EPA PM2.5) ----------------------------------------------------
 void test_aqi_bounds() {
   TEST_ASSERT_EQUAL_INT(0, epaAqiPm25(0.0f));
-  TEST_ASSERT_EQUAL_INT(50, epaAqiPm25(12.0f));
+  TEST_ASSERT_EQUAL_INT(50, epaAqiPm25(9.0f));
   TEST_ASSERT_EQUAL_INT(100, epaAqiPm25(35.4f));
   TEST_ASSERT_EQUAL_INT(151, epaAqiPm25(55.5f));
+  TEST_ASSERT_EQUAL_INT(500, epaAqiPm25(325.4f));
   TEST_ASSERT_EQUAL_INT(-1, epaAqiPm25(NAN));
 }
 
 void test_aqi_midrange() {
-  // 9.0 µg/m³ -> (50/12)*9 = 37.5 -> 38
-  TEST_ASSERT_EQUAL_INT(38, epaAqiPm25(9.0f));
+  // 12.0 µg/m³ -> 51 + (49/26.3)*2.9 = 56.4 -> 56
+  TEST_ASSERT_EQUAL_INT(56, epaAqiPm25(12.0f));
 }
 
 void test_bands() {
@@ -156,7 +157,7 @@ void test_tvoc_and_nox_never_reach_hazardous() {
   TEST_ASSERT_TRUE(bandCo2(5000.0f) == Band::Hazardous);  // contrast
 }
 
-// Above the top EPA breakpoint (500.4 µg/m³) the AQI is clamped to 500 rather
+// Above the top EPA breakpoint (325.4 µg/m³) the AQI is clamped to 500 rather
 // than extrapolated, so an absurd sensor reading still renders a sane number.
 void test_aqi_clamps_above_top_breakpoint() {
   TEST_ASSERT_EQUAL_INT(500, epaAqiPm25(900.0f));
